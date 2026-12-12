@@ -1,0 +1,17 @@
+# Local secrets / plaintext sources (never publish)
+.encrypt-password
+private/
+
+# Never commit plaintext photos/avatars — only enc/media/*.enc
+timeline_images/*.jpg
+timeline_images/*.png
+timeline_images/*.jpeg
+timeline_images/*.webp
+avatar_boy.jpg
+avatar_girl.jpg
+
+# Optional local tooling caches
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
