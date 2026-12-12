@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF5F7">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="梦召与铭怡的时间记忆 — 私密纪念站">
 <title>梦召 & 铭怡 · 我们的时间记忆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --rose: #FF6B9D;
@@ -24,15 +28,18 @@
   --shadow-hover: 0 12px 48px rgba(233, 30, 99, 0.15);
   --radius: 16px;
   --radius-lg: 24px;
+  --font-serif: 'Noto Serif SC', 'Songti SC', Georgia, 'Microsoft YaHei', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  font-family: 'Georgia', 'Noto Serif SC', 'Songti SC', 'Microsoft YaHei', serif;
+  font-family: var(--font-sans);
   background: var(--bg-grad);
   background-attachment: scroll;
   color: var(--ink);
   line-height: 1.8;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 @media (min-width: 900px) {
   body { background-attachment: fixed; }
@@ -62,6 +69,7 @@ body {
   padding: 0 24px; height: 60px;
 }
 .nav-logo {
+  font-family: var(--font-serif);
   font-size: 18px; font-weight: 700; color: var(--rose-deep);
   letter-spacing: 1px; text-decoration: none;
   display: flex; align-items: center; gap: 6px;
@@ -74,9 +82,11 @@ body {
   text-decoration: none; border-radius: 8px; cursor: pointer;
   transition: all 0.2s; white-space: nowrap;
 }
-.nav-link:hover, .nav-item:hover .nav-link {
+.nav-link:hover, .nav-item:hover .nav-link,
+.nav-link.is-active {
   background: rgba(255, 107, 157, 0.1); color: var(--rose-deep);
 }
+.nav-link.is-active { font-weight: 600; }
 .nav-dropdown {
   position: absolute; top: 100%; left: 0;
   background: var(--surface-strong);
@@ -112,13 +122,14 @@ section { position: relative; z-index: 1; }
 .hero-heart { font-size: 32px; animation: heartbeat 1.5s ease-in-out infinite; }
 @keyframes heartbeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
 .hero-names {
+  font-family: var(--font-serif);
   font-size: 44px; font-weight: 700;
   background: linear-gradient(135deg, var(--rose-deep), var(--lavender-deep));
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 8px; letter-spacing: 3px;
 }
-.hero-subtitle { font-size: 16px; color: var(--ink-soft); margin-bottom: 4px; letter-spacing: 2px; }
+.hero-subtitle { font-size: 16px; color: var(--ink-soft); margin-bottom: 4px; letter-spacing: 2px; font-family: var(--font-serif); }
 .hero-date { font-size: 15px; color: var(--muted); margin-bottom: 28px; }
 .hero-counter {
   display: flex; gap: 14px; margin-bottom: 32px; flex-wrap: wrap; justify-content: center;
@@ -140,7 +151,29 @@ section { position: relative; z-index: 1; }
   padding: 20px 28px; border-left: 3px solid var(--rose);
   background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0;
   box-shadow: var(--shadow);
+  font-family: var(--font-serif);
+  margin-bottom: 28px;
 }
+.hero-cta {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  margin-bottom: 48px;
+}
+.hero-cta a {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 22px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.hero-cta a.primary {
+  background: linear-gradient(135deg, var(--rose-deep), var(--lavender));
+  color: #fff; box-shadow: 0 8px 24px rgba(233, 30, 99, 0.28);
+}
+.hero-cta a.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(233, 30, 99, 0.35); }
+.hero-cta a.ghost {
+  background: var(--surface-strong); color: var(--rose-deep);
+  border: 1px solid var(--border);
+}
+.hero-cta a.ghost:hover { background: #fff; transform: translateY(-2px); }
 .scroll-hint {
   position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
   font-size: 13px; color: var(--muted);
@@ -148,12 +181,39 @@ section { position: relative; z-index: 1; }
 }
 @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
 .section-header { text-align: center; margin-bottom: 40px; padding-top: 80px; }
+.section-header::before {
+  content: '';
+  display: block;
+  width: 48px; height: 2px;
+  margin: 0 auto 18px;
+  background: linear-gradient(90deg, transparent, var(--rose), var(--lavender), transparent);
+  border-radius: 2px;
+}
 .section-tag {
   display: inline-block; font-size: 11px; letter-spacing: 4px;
   color: var(--rose); text-transform: uppercase; margin-bottom: 10px; font-weight: 600;
 }
-.section-title { font-size: 34px; font-weight: 700; color: var(--ink); margin-bottom: 8px; letter-spacing: 1px; }
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 34px; font-weight: 700; color: var(--ink); margin-bottom: 8px; letter-spacing: 1px;
+}
 .section-subtitle { font-size: 15px; color: var(--muted); }
+.timeline-gap {
+  display: flex; align-items: center; gap: 12px;
+  margin: 4px 0 18px -4px;
+  color: var(--muted); font-size: 12px; letter-spacing: 0.5px;
+}
+.timeline-gap::before, .timeline-gap::after {
+  content: ''; flex: 1; max-width: 72px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,107,157,0.35), transparent);
+}
+.timeline-gap span {
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.55);
+  border: 1px solid var(--border);
+}
 .year-filter {
   display: flex; justify-content: center; gap: 8px; margin-bottom: 40px; flex-wrap: wrap;
 }
@@ -325,6 +385,7 @@ section { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .heart-bg span, .hero-heart, .scroll-hint { animation: none !important; }
   .fade-in { opacity: 1; transform: none; transition: none; }
+  .hero-cta a, .stat-card { transition: none !important; }
 }
 /* 时间线视频 */
 .timeline-video-wrapper {
@@ -359,24 +420,30 @@ section { position: relative; z-index: 1; }
   height: 100%;
   border: none;
 }
+#love-data { padding: 8px 0 28px; }
 .stats-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 16px; margin: 32px 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px; margin: 12px 0 8px;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.42);
+  border: 1px solid rgba(255,107,157,0.1);
+  border-radius: 18px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .stat-card {
-  background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border-radius: var(--radius); padding: 24px 20px; text-align: center;
-  box-shadow: var(--shadow); border: 1px solid var(--border);
-  transition: all 0.3s;
+  background: transparent;
+  border-radius: 12px; padding: 12px 8px; text-align: center;
+  border: none; box-shadow: none;
+  transition: background 0.25s;
 }
-.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.stat-card:hover { background: rgba(255,255,255,0.45); transform: none; box-shadow: none; }
 .stat-num {
-  font-size: 34px; font-weight: 700;
-  background: linear-gradient(135deg, var(--rose-deep), var(--lavender-deep));
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-family: var(--font-serif);
+  font-size: 26px; font-weight: 700;
+  color: var(--rose-deep);
+  font-variant-numeric: tabular-nums;
 }
-.stat-label { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .card-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 20px; margin: 32px 0;
@@ -415,8 +482,13 @@ section { position: relative; z-index: 1; }
 .letter-section { padding: 40px 0 60px; }
 .letter {
   max-width: 680px; margin: 0 auto 40px;
-  background: #FFF9FA; border-radius: var(--radius-lg);
-  padding: 44px; box-shadow: var(--shadow);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.55), transparent 40%),
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(255,107,157,0.05) 28px),
+    #FFF9FA;
+  border-radius: var(--radius-lg);
+  padding: 48px 44px 40px;
+  box-shadow: 0 16px 48px rgba(233, 30, 99, 0.1), inset 0 1px 0 rgba(255,255,255,0.9);
   border: 1px solid var(--border); position: relative;
 }
 .letter::before {
@@ -424,10 +496,10 @@ section { position: relative; z-index: 1; }
   background: linear-gradient(90deg, var(--rose), var(--lavender));
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
-.letter-date { font-size: 13px; color: var(--rose); margin-bottom: 16px; font-style: italic; }
-.letter-title { font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 24px; }
-.letter-body { font-size: 15px; color: var(--ink-soft); line-height: 2.1; white-space: pre-wrap; }
-.letter-signature { margin-top: 28px; font-size: 14px; color: var(--rose); text-align: right; font-style: italic; }
+.letter-date { font-size: 13px; color: var(--rose); margin-bottom: 16px; font-style: italic; font-family: var(--font-serif); }
+.letter-title { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--ink); margin-bottom: 28px; letter-spacing: 1px; }
+.letter-body { font-family: var(--font-serif); font-size: 15.5px; color: var(--ink-soft); line-height: 2.15; white-space: pre-wrap; }
+.letter-signature { margin-top: 36px; padding-top: 16px; border-top: 1px dashed rgba(255,107,157,0.25); font-size: 14px; color: var(--rose); text-align: right; font-style: italic; font-family: var(--font-serif); }
 .modal-overlay {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
@@ -593,9 +665,9 @@ section { position: relative; z-index: 1; }
 
 <section class="hero" id="hero">
   <div class="hero-avatars">
-    <img class="hero-avatar" data-media="avatar_boy.jpg" alt="黄梦召" onerror="this.style.display='none'">
+    <img class="hero-avatar" data-media="avatar_boy.jpg" data-thumb="1" alt="黄梦召" fetchpriority="high" onerror="this.style.display='none'">
     <span class="hero-heart">❤</span>
-    <img class="hero-avatar" data-media="avatar_girl.jpg" alt="高铭怡" onerror="this.style.display='none'">
+    <img class="hero-avatar" data-media="avatar_girl.jpg" data-thumb="1" alt="高铭怡" fetchpriority="high" onerror="this.style.display='none'">
   </div>
   <h1 class="hero-names">黄梦召 & 高铭怡</h1>
   <p class="hero-subtitle">我 们 的 时 间 记 忆</p>
@@ -607,18 +679,22 @@ section { position: relative; z-index: 1; }
     <div class="counter-item"><div class="counter-num" id="d-secs">0</div><div class="counter-label">秒</div></div>
   </div>
   <div class="hero-quote" id="heroQuote">正在解密我们的故事…</div>
+  <div class="hero-cta">
+    <a class="primary" href="#timeline">开启时间线</a>
+    <a class="ghost" href="#letters">读一封信</a>
+  </div>
   <div class="scroll-hint">向下滚动，开启我们的故事 ↓</div>
 </section>
 
-<section id="love-data" style="padding: 20px 0 40px;">
+<section id="love-data">
   <div class="container">
-    <div class="stats-grid">
-      <div class="stat-card fade-in"><div class="stat-num" id="stat-days">0</div><div class="stat-label">在一起的天数</div></div>
-      <div class="stat-card fade-in"><div class="stat-num" id="stat-events">99+</div><div class="stat-label">时间记忆事件</div></div>
-      <div class="stat-card fade-in"><div class="stat-num" id="stat-photos">99+</div><div class="stat-label">珍藏的照片</div></div>
-      <div class="stat-card fade-in"><div class="stat-num" id="stat-videos">—</div><div class="stat-label">珍贵视频回忆</div></div>
-      <div class="stat-card fade-in"><div class="stat-num">82,010</div><div class="stat-label">双平台聊天消息</div></div>
-      <div class="stat-card fade-in"><div class="stat-num">∞</div><div class="stat-label">永远的记忆</div></div>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card fade-in"><div class="stat-num" id="stat-days" data-count="0">0</div><div class="stat-label">在一起的天数</div></div>
+      <div class="stat-card fade-in"><div class="stat-num" id="stat-events" data-count="0">0</div><div class="stat-label">时间记忆事件</div></div>
+      <div class="stat-card fade-in"><div class="stat-num" id="stat-photos" data-count="0">0</div><div class="stat-label">珍藏的照片</div></div>
+      <div class="stat-card fade-in"><div class="stat-num" id="stat-videos" data-count="0">0</div><div class="stat-label">珍贵视频回忆</div></div>
+      <div class="stat-card fade-in"><div class="stat-num" id="stat-messages" data-count="82010">0</div><div class="stat-label">双平台聊天消息</div></div>
+      <div class="stat-card fade-in"><div class="stat-num" data-count="-1">∞</div><div class="stat-label">永远的记忆</div></div>
     </div>
   </div>
 </section>
@@ -784,18 +860,61 @@ function highlightText(text, query) {
   return safe.replace(re, '<mark>$1</mark>');
 }
 
+function animateStatValue(el, target) {
+  if (!el) return;
+  if (target < 0) { el.textContent = '∞'; return; }
+  el.setAttribute('data-count', String(target));
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || target === 0) { el.textContent = String(target); return; }
+  var start = performance.now();
+  var duration = 900;
+  function frame(now) {
+    var t = Math.min(1, (now - start) / duration);
+    var eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = String(Math.round(target * eased));
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 function updateSiteStats(content) {
   const elEvents = document.getElementById('stat-events');
   const elPhotos = document.getElementById('stat-photos');
   const elVideos = document.getElementById('stat-videos');
+  const elMessages = document.getElementById('stat-messages');
+  const elDays = document.getElementById('stat-days');
   const footer = document.getElementById('footerStats');
   const stats = content.siteStats || {};
   const events = stats.timelineEvents || (content.timelineData || []).length || timelineData.length;
   const photos = stats.photos || Object.values(content.imageMap || imageMap).reduce(function (n, arr) { return n + arr.length; }, 0);
-  const videos = stats.videos || Object.values(videoMap).reduce(function (n, arr) { return n + arr.length; }, 0);
-  if (elEvents) elEvents.textContent = events;
-  if (elPhotos) elPhotos.textContent = photos;
-  if (elVideos) elVideos.textContent = videos;
+  const videos = stats.videos || Object.values(content.videoMap || videoMap).reduce(function (n, arr) { return n + arr.length; }, 0);
+  const days = Math.floor((Date.now() - new Date('2024-12-12T00:00:00').getTime()) / 86400000);
+  const messages = 82010;
+
+  function runWhenVisible() {
+    animateStatValue(elDays, days);
+    animateStatValue(elEvents, events);
+    animateStatValue(elPhotos, photos);
+    animateStatValue(elVideos, videos);
+    animateStatValue(elMessages, messages);
+  }
+
+  var grid = document.getElementById('statsGrid');
+  if (grid && 'IntersectionObserver' in window) {
+    var once = false;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting || once) return;
+        once = true;
+        runWhenVisible();
+        io.disconnect();
+      });
+    }, { threshold: 0.25 });
+    io.observe(grid);
+  } else {
+    runWhenVisible();
+  }
+
   if (footer) {
     footer.textContent = '本网站基于82,010条真实聊天记录、' + events + '件时间记忆、' + photos + '张照片构建';
   }
@@ -887,6 +1006,26 @@ document.addEventListener('keydown', function(e) {
   if (e.key === 'ArrowRight') navLightbox(1);
 });
 
+(function setupLightboxSwipe() {
+  var box = document.getElementById('lightbox');
+  if (!box) return;
+  var startX = 0, startY = 0, tracking = false;
+  box.addEventListener('touchstart', function (e) {
+    if (!box.classList.contains('active') || !e.touches.length) return;
+    tracking = true;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    if (!tracking || !e.changedTouches.length) return;
+    tracking = false;
+    var dx = e.changedTouches[0].clientX - startX;
+    var dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy)) return;
+    navLightbox(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
+
 function loadBilibili(el, bvid) {
   const wrap = el.parentElement;
   wrap.innerHTML = `<iframe src="https://player.bilibili.com/player.html?bvid=${bvid}&page=1&autoplay=0&danmaku=0&high_quality=1"
@@ -908,7 +1047,15 @@ function renderTimeline(filter = currentYearFilter, query = timelineSearchQuery)
   const frag = document.createDocumentFragment();
   let currentYear = '';
   let visibleCount = 0;
+  let prevDateObj = null;
   const q = timelineSearchQuery.toLowerCase();
+  const prefetchPaths = [];
+
+  function parseItemDate(dateStr) {
+    var m = String(dateStr || '').match(/(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})/);
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
 
   timelineData.forEach((item) => {
     if (filter !== 'all' && item.year !== filter) return;
@@ -926,6 +1073,18 @@ function renderTimeline(filter = currentYearFilter, query = timelineSearchQuery)
       frag.appendChild(divider);
     }
 
+    const curDateObj = parseItemDate(item.date);
+    if (prevDateObj && curDateObj) {
+      const gapDays = Math.round((curDateObj - prevDateObj) / 86400000);
+      if (gapDays > 0) {
+        const gap = document.createElement('div');
+        gap.className = 'timeline-gap fade-in';
+        gap.innerHTML = '<span>相隔 ' + gapDays + ' 天</span>';
+        frag.appendChild(gap);
+      }
+    }
+    if (curDateObj) prevDateObj = curDateObj;
+
     const div = document.createElement('div');
     div.className = 'timeline-item fade-in';
 
@@ -941,8 +1100,10 @@ function renderTimeline(filter = currentYearFilter, query = timelineSearchQuery)
       else if (preview.length === 3) cls = 'triple';
 
       const dateAttr = escHtml(item.date);
+      const altBase = escHtml(item.date + ' · ' + item.title);
       const imgsHtml = preview.map(function (src, i) {
-        return '<img class="timeline-img media-pending" data-media="' + escHtml(src) + '" data-thumb="1" alt="" loading="lazy" decoding="async" data-date="' + dateAttr + '" data-idx="' + i + '" onclick="openLightboxFor(this)" onerror="this.style.display=\'none\'">';
+        if (prefetchPaths.length < 8) prefetchPaths.push(src);
+        return '<img class="timeline-img media-pending" data-media="' + escHtml(src) + '" data-thumb="1" alt="' + altBase + '" loading="lazy" decoding="async" data-date="' + dateAttr + '" data-idx="' + i + '" onclick="openLightboxFor(this)" onerror="this.style.display=\'none\'">';
       }).join('');
 
       let moreBtn = '';
@@ -997,6 +1158,9 @@ function renderTimeline(filter = currentYearFilter, query = timelineSearchQuery)
   requestAnimationFrame(function () {
     container.querySelectorAll('.fade-in').forEach(function (el) { observer.observe(el); });
     hydrateEncryptedMedia(container);
+    prefetchPaths.forEach(function (p) {
+      if (LoveCrypto.resolveMediaUrl) LoveCrypto.resolveMediaUrl(p, { thumb: true }).catch(function () {});
+    });
   });
 }
 
@@ -1048,9 +1212,14 @@ function updateCounter() {
   document.getElementById('d-hours').textContent = Math.floor((diff % 86400000) / 3600000);
   document.getElementById('d-mins').textContent = Math.floor((diff % 3600000) / 60000);
   document.getElementById('d-secs').textContent = Math.floor((diff % 60000) / 1000);
-  // 同步统计卡片的天数
+  // 同步统计卡片的天数（动画结束后保持最新）
   const statDays = document.getElementById('stat-days');
-  if (statDays) statDays.textContent = days;
+  if (statDays && statDays.getAttribute('data-count') !== null) {
+    statDays.setAttribute('data-count', String(days));
+    if (statDays.textContent === String(days) || Number(statDays.textContent) >= days - 1) {
+      statDays.textContent = String(days);
+    }
+  }
 }
 updateCounter();
 setInterval(updateCounter, 1000);
@@ -1215,7 +1384,7 @@ function toggleMobileNav() {
 function closeMobileNav() {
   document.getElementById('navLinks').classList.remove('mobile-open');
 }
-document.querySelectorAll('.dropdown-link, .nav-link[onclick]').forEach(function(el) {
+document.querySelectorAll('.dropdown-link, .nav-link').forEach(function(el) {
   el.addEventListener('click', closeMobileNav);
 });
 
@@ -1238,6 +1407,28 @@ const observer = new IntersectionObserver(function(entries) {
   });
 }, { threshold: 0.08 });
 
+// ============ 导航滚动高亮 ============
+const spySections = [
+  { id: 'hero', href: '#hero' },
+  { id: 'timeline', href: '#timeline' },
+  { id: 'memories', href: '#memories' },
+  { id: 'chat-records', href: '#chat-records' },
+  { id: 'letters', href: '#letters' }
+];
+function updateNavSpy() {
+  var y = window.scrollY + 96;
+  var current = 'hero';
+  for (var i = 0; i < spySections.length; i++) {
+    var el = document.getElementById(spySections[i].id);
+    if (el && el.offsetTop <= y) current = spySections[i].id;
+  }
+  document.querySelectorAll('.nav-link[href^="#"]').forEach(function (a) {
+    var href = a.getAttribute('href');
+    var match = spySections.find(function (s) { return s.href === href && s.id === current; });
+    a.classList.toggle('is-active', !!match);
+  });
+}
+
 // ============ 返回顶部（节流） ============
 let scrollTicking = false;
 window.addEventListener('scroll', function() {
@@ -1247,9 +1438,11 @@ window.addEventListener('scroll', function() {
     const btn = document.getElementById('backTop');
     if (window.scrollY > 500) btn.classList.add('show');
     else btn.classList.remove('show');
+    updateNavSpy();
     scrollTicking = false;
   });
 }, { passive: true });
+updateNavSpy();
 
 // ============ ESC关闭弹窗 ============
 document.addEventListener('keydown', function(e) {
@@ -1279,8 +1472,19 @@ async function bootEncryptedContent() {
     if (lm && content.letterHtml) lm.innerHTML = content.letterHtml;
     renderTimeline();
     renderMemories();
+    // Hero avatars first
+    document.querySelectorAll('.hero-avatar[data-media]').forEach(function (el) {
+      var path = el.getAttribute('data-media');
+      if (!path || el.dataset.mediaLoading === '1') return;
+      el.dataset.mediaLoading = '1';
+      el.dataset.mediaBound = '1';
+      LoveCrypto.resolveMediaUrl(path, { thumb: true }).then(function (url) {
+        if (url) el.src = url;
+      }).catch(function () {});
+    });
     hydrateEncryptedMedia(document);
     document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    if (typeof updateNavSpy === 'function') updateNavSpy();
     LoveLoader.hide(280);
   } catch (err) {
     console.error(err);
