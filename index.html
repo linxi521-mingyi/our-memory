@@ -267,10 +267,20 @@ section { position: relative; z-index: 1; }
 .timeline-img {
   width: 100%; aspect-ratio: 1; object-fit: cover;
   border-radius: 10px; cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.25s;
   border: 2px solid rgba(255,255,255,0.6);
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
   background: rgba(255, 107, 157, 0.06);
+}
+.timeline-img.media-pending {
+  background: linear-gradient(110deg, rgba(255,182,193,0.15) 25%, rgba(255,240,245,0.45) 37%, rgba(255,182,193,0.15) 63%);
+  background-size: 200% 100%;
+  animation: mediaShimmer 1.1s linear infinite;
+  opacity: 0.85;
+}
+@keyframes mediaShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 .timeline-img:hover {
   transform: scale(1.03);
@@ -814,11 +824,16 @@ async function updateLightbox() {
   document.getElementById('lightboxCounter').textContent = (lightboxIndex + 1) + ' / ' + lightboxImages.length;
   imgEl.removeAttribute('src');
   try {
-    imgEl.src = await LoveCrypto.resolveMediaUrl(path);
+    imgEl.src = await LoveCrypto.resolveMediaUrl(path, { thumb: false });
   } catch (e) {
     console.error(e);
     imgEl.removeAttribute('src');
   }
+  // Prefetch neighbors so left/right feels instant
+  var prev = lightboxImages[(lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length];
+  var next = lightboxImages[(lightboxIndex + 1) % lightboxImages.length];
+  if (prev && prev !== path) LoveCrypto.prefetchMedia(prev);
+  if (next && next !== path) LoveCrypto.prefetchMedia(next);
 }
 
 /** Decrypt and fill [data-media] images when they scroll into view. */
@@ -835,14 +850,21 @@ function hydrateEncryptedMedia(root) {
         var path = el.getAttribute('data-media');
         if (!path || el.dataset.mediaLoading === '1') return;
         el.dataset.mediaLoading = '1';
-        LoveCrypto.resolveMediaUrl(path).then(function (url) {
-          if (url) el.src = url;
+        el.classList.add('media-pending');
+        var useThumb = el.getAttribute('data-thumb') !== '0';
+        LoveCrypto.resolveMediaUrl(path, { thumb: useThumb }).then(function (url) {
+          if (url) {
+            el.onload = function () { el.classList.remove('media-pending'); };
+            el.src = url;
+            if (el.complete) el.classList.remove('media-pending');
+          }
         }).catch(function (err) {
           console.error('media decrypt failed', path, err);
+          el.classList.remove('media-pending');
           el.style.display = 'none';
         });
       });
-    }, { rootMargin: '200px 0px', threshold: 0.01 });
+    }, { rootMargin: '320px 0px', threshold: 0.01 });
   }
   nodes.forEach(function (el) {
     if (el.dataset.mediaBound === '1') return;
@@ -920,7 +942,7 @@ function renderTimeline(filter = currentYearFilter, query = timelineSearchQuery)
 
       const dateAttr = escHtml(item.date);
       const imgsHtml = preview.map(function (src, i) {
-        return '<img class="timeline-img" data-media="' + escHtml(src) + '" alt="" loading="lazy" decoding="async" data-date="' + dateAttr + '" data-idx="' + i + '" onclick="openLightboxFor(this)" onerror="this.style.display=\'none\'">';
+        return '<img class="timeline-img media-pending" data-media="' + escHtml(src) + '" data-thumb="1" alt="" loading="lazy" decoding="async" data-date="' + dateAttr + '" data-idx="' + i + '" onclick="openLightboxFor(this)" onerror="this.style.display=\'none\'">';
       }).join('');
 
       let moreBtn = '';

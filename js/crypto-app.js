@@ -774,12 +774,14 @@
     }
   }
 
-  function mediaEncPath(relPath) {
+  function mediaEncPath(relPath, thumb) {
     var name = String(relPath || '').replace(/^timeline_images\//, '').replace(/^\.\//, '');
+    if (thumb) return 'enc/media/thumbs/' + name + '.enc';
     return 'enc/media/' + name + '.enc';
   }
 
-  function guessMime(relPath) {
+  function guessMime(relPath, thumb) {
+    if (thumb) return 'image/jpeg';
     var lower = String(relPath || '').toLowerCase();
     if (lower.endsWith('.png')) return 'image/png';
     if (lower.endsWith('.webp')) return 'image/webp';
@@ -787,25 +789,189 @@
     return 'image/jpeg';
   }
 
-  /** Decrypt encrypted photo/avatar to a blob: URL (cached for this session). */
-  async function resolveMediaUrl(relPath, onProgress) {
-    if (!relPath) return '';
-    // Already a blob / data / absolute URL
-    if (/^(blob:|data:|https?:|about:)/i.test(relPath)) return relPath;
-    var cacheKey = 'media:' + relPath;
-    if (blobCache.has(cacheKey)) return blobCache.get(cacheKey);
-    await ensureSessionValid();
-    var key = await getSessionKey();
-    if (!key) {
-      location.replace('login.html');
-      return '';
+  /* ---- media load queue (avoid flooding network/CPU) ---- */
+  var mediaQueue = [];
+  var mediaActive = 0;
+  var MEDIA_CONCURRENCY = 4;
+  var mediaInflight = new Map();
+  var thumbMiss = new Set();
+  var idbPromise = null;
+  var IDB_NAME = 'love_media_cache_v1';
+  var IDB_STORE = 'blobs';
+
+  function openMediaIdb() {
+    if (idbPromise) return idbPromise;
+    if (!global.indexedDB) {
+      idbPromise = Promise.resolve(null);
+      return idbPromise;
     }
-    var encPath = mediaEncPath(relPath);
-    var bytes = await fetchAndDecrypt(key, encPath, onProgress);
-    var url = URL.createObjectURL(new Blob([bytes], { type: guessMime(relPath) }));
-    blobUrls.add(url);
-    blobCache.set(cacheKey, url);
-    return url;
+    idbPromise = new Promise(function (resolve) {
+      try {
+        var req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) {
+        resolve(null);
+      }
+    });
+    return idbPromise;
+  }
+
+  async function idbGet(key) {
+    var db = await openMediaIdb();
+    if (!db) return null;
+    return new Promise(function (resolve) {
+      try {
+        var tx = db.transaction(IDB_STORE, 'readonly');
+        var req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function idbSet(key, value) {
+    var db = await openMediaIdb();
+    if (!db) return;
+    return new Promise(function (resolve) {
+      try {
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(value, key);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { resolve(); };
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  function pumpMediaQueue() {
+    while (mediaActive < MEDIA_CONCURRENCY && mediaQueue.length) {
+      var job = mediaQueue.shift();
+      mediaActive++;
+      Promise.resolve()
+        .then(job.fn)
+        .then(job.resolve, job.reject)
+        .then(function () {
+          mediaActive--;
+          pumpMediaQueue();
+        });
+    }
+  }
+
+  function enqueueMediaTask(fn) {
+    return new Promise(function (resolve, reject) {
+      mediaQueue.push({ fn: fn, resolve: resolve, reject: reject });
+      pumpMediaQueue();
+    });
+  }
+
+  async function fetchDecryptMediaBytes(key, encPath) {
+    // Prefer not to keep huge media buffers in decryptCache forever
+    if (decryptCache.has(encPath)) return decryptCache.get(encPath);
+    if (inflight.has(encPath)) return inflight.get(encPath);
+    var task = (async function () {
+      var raw = await fetchEncFile(encPath, null, 10, 72);
+      var bytes = await decryptRawBytes(key, raw, null, 72, 96);
+      return bytes;
+    })();
+    inflight.set(encPath, task);
+    try {
+      return await task;
+    } finally {
+      inflight.delete(encPath);
+    }
+  }
+
+  /**
+   * Decrypt encrypted photo/avatar to a blob: URL (cached for this session).
+   * opts: { thumb?: boolean, onProgress?: fn }  — or legacy onProgress function.
+   */
+  async function resolveMediaUrl(relPath, opts) {
+    if (!relPath) return '';
+    if (/^(blob:|data:|https?:|about:)/i.test(relPath)) return relPath;
+    var options = opts;
+    if (typeof opts === 'function') options = { onProgress: opts };
+    options = options || {};
+    var wantThumb = !!options.thumb;
+    if (wantThumb && thumbMiss.has(relPath)) wantThumb = false;
+    var cacheKey = (wantThumb ? 'media-thumb:' : 'media:') + relPath;
+    if (blobCache.has(cacheKey)) return blobCache.get(cacheKey);
+    if (mediaInflight.has(cacheKey)) return mediaInflight.get(cacheKey);
+
+    var work = enqueueMediaTask(async function () {
+      if (blobCache.has(cacheKey)) return blobCache.get(cacheKey);
+      await ensureSessionValid();
+      var key = await getSessionKey();
+      if (!key) {
+        location.replace('login.html');
+        return '';
+      }
+      var encPath = mediaEncPath(relPath, wantThumb);
+      var ver = sessionStorage.getItem(ENC_VERSION_KEY) || '';
+      var idbKey = ver + '|' + encPath;
+
+      var cached = await idbGet(idbKey);
+      if (cached && cached.byteLength) {
+        var cachedUrl = URL.createObjectURL(new Blob([cached], { type: guessMime(relPath, wantThumb) }));
+        blobUrls.add(cachedUrl);
+        blobCache.set(cacheKey, cachedUrl);
+        return cachedUrl;
+      }
+
+      var usedThumb = wantThumb;
+      var bytes;
+      try {
+        bytes = await fetchDecryptMediaBytes(key, encPath);
+      } catch (err) {
+        if (!wantThumb) throw err;
+        // Thumb missing: load full image in the same queue slot (avoid deadlock)
+        thumbMiss.add(relPath);
+        usedThumb = false;
+        encPath = mediaEncPath(relPath, false);
+        idbKey = ver + '|' + encPath;
+        var fullCached = await idbGet(idbKey);
+        if (fullCached && fullCached.byteLength) {
+          bytes = fullCached;
+        } else {
+          bytes = await fetchDecryptMediaBytes(key, encPath);
+        }
+        cacheKey = 'media:' + relPath;
+        if (blobCache.has(cacheKey)) return blobCache.get(cacheKey);
+      }
+
+      // Persist a copy for next visit (don't block UI)
+      try {
+        var copy = bytes.slice(0);
+        idbSet(idbKey, copy);
+      } catch (e) { /* ignore */ }
+
+      var url = URL.createObjectURL(new Blob([bytes], { type: guessMime(relPath, usedThumb) }));
+      blobUrls.add(url);
+      blobCache.set(cacheKey, url);
+      // If we fell back from thumb, also seed the full-res cache key
+      if (wantThumb && !usedThumb) blobCache.set('media:' + relPath, url);
+      return url;
+    });
+
+    mediaInflight.set(cacheKey, work);
+    try {
+      return await work;
+    } finally {
+      mediaInflight.delete(cacheKey);
+    }
+  }
+
+  /** Warm nearby full-res images (lightbox). */
+  function prefetchMedia(relPath) {
+    if (!relPath) return;
+    resolveMediaUrl(relPath, { thumb: false }).catch(function () {});
   }
 
   async function openDecryptedHtml(legacyPath, opts) {
@@ -880,5 +1046,6 @@
     revokeBlob,
     resolveMediaUrl,
     mediaEncPath,
+    prefetchMedia,
   };
 })(window);
